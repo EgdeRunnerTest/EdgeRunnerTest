@@ -1,0 +1,25 @@
+apiVersion: automation.cloudbees.io/v1alpha1
+kind: workflow
+name: edge-oidc-token
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: read
+
+jobs:
+  test-oidc:
+    runs-on: LinuxEc2
+    steps:
+      - name: Print OIDC token
+        uses: docker://alpine:latest
+        run: |
+          echo "OIDC token present: ${{ cloudbees.oidc.id_token != '' }}"
+
+      - name: Decode token claims
+        uses: docker://alpine:latest
+        run: |
+          TOKEN="${{ cloudbees.oidc.id_token }}"
+          PAYLOAD=$(echo $TOKEN | cut -d'.' -f2 | base64 -d 2>/dev/null)
+          echo "Token payload: $PAYLOAD"
